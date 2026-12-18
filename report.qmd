@@ -1,0 +1,408 @@
+---
+title: "Project 02 write-up"
+author: "Emily Lupercio and Johanna Alvarado"
+format:
+  pdf:
+    echo: false
+  html:
+    echo: true
+---
+
+```{r}
+#| message: false
+library(tidyverse)
+library(tidymodels)
+library(janitor)
+library(readxl)
+library(ggpubr)
+library(gtsummary)
+```
+
+# Introduction
+
+As students and the rising generation of this country, it is our duty to make the world a more comfortable place for everyone. In this day and age, it's hard to keep our hope up. Unless you are one of the fortunate and privileged, you see discrimination nearly every day, especially in this political climate. Sometimes it's a microaggression. Sometimes it's a comment. And in extreme cases, it's a hate crime.
+
+The FBI describes a hate crime as a crime against a person, a group of people, or an organization based on race, ethnicity, religion, sexual orientation, gender, gender identity, or disability. It turns out just about anyone in America is at risk of becoming a victim, and when it happens, it doesn't stop with one person. A whole community can be left feeling unsafe.
+
+So when we were asked to pick a research question people could actually benefit from, we chose one that most would rather not touch. We want to know who is being targeted the most in San Francisco, and whether that changes around presidential elections. We expect the numbers to shift over the years, with sudden spikes along the way. We decided to focus on the city of San Francisco and its hate crimes. The Bay Area is one of the most diverse places in the country and can have meaningful results.
+
+We can't prove exactly what causes a hate crime, and we won't pretend to. What we can do is find the patterns, look at what was happening when those numbers jumped, and acknowledge it so that something can be done sooner. Every community that falls victim to hate crimes deserves that much, and we intend for our work to help them.
+
+# Data Source
+
+To start this research, we wanted to use data sets that are backed with real weight, so our goal was to find administrative data, which agencies record as part of their job. When we searched for hate crime databases, the first result was the official [FBI data set](https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/downloads?section=hate-crime), the Uniform Crime Reporting Program's Hate Crime Statistics Data Collection. It's a collection of crimes voluntarily reported by law enforcement agencies (city, county, state, tribal, and federal) for public access. It was created after Congress passed the Hate Crime Statistics Act in 1990, so that hate crimes would be recognized and documented.
+
+There was no need to scrape any information because the website lets the public download it by year. We chose the most recent, 2025. It gave us a total of 11 tables, and we used two. In Table 1, each row represents one bias motivation, and in Table 11, each row represents one participating state or federal group. We used these tables for national context, while our analysis focuses on San Francisco.
+
+Then we looked on Data.gov, a website that holds U.S. government open data, for a specific city to cross with the FBI data set. There were a lot of cities to choose from, but we went with San Francisco because it's a very diverse population on a peninsula. The [Police Department Investigated Hate Crimes](https://catalog.data.gov/dataset/police-department-investigated-hate-crimes) data set is a collection of hate crime reports from the San Francisco Police Department. It's open to the public, ranges from 2001 to 2026, and has 1,825 rows. Each row represents one incident, so our unit of observation is a single hate crime reported in San Francisco. According to the data set's page, officers report each incident, the Hate Crimes Unit confirms it, and state law requires the department to share the data. We use the month it happened (occurence_month), the bias category (most_serious_bias_type), and the specific group targeted (most_serious_bias).
+
+Keep in mind, these data sets only include crimes that were reported, so the true numbers are most likely higher.
+
+# Data Preparation
+
+With these two data sets, we had a bulk of information that we needed to sort through so we could pick out what would actually answer our question. We loaded the two FBI tables using read_excel() and the San Francisco data using read_csv(). We then used clean_names() from the janitor package to make the FBI column names consistent and easier to use. Since the FBI tables we used only cover 2025, the rest of our preparation focuses on the San Francisco data.
+
+```{r}
+#| message: false
+fbi_t1 <- read_excel(here::here("data/Table_1_2025.xlsx"))
+
+fbi_t2 <- read_excel(here::here("data/Table_11_2025.xlsx"))
+```
+
+```{r}
+#| message: false
+sfpd <- read_csv(here::here("data/SFPD.csv"))
+```
+
+```{r}
+clean_fbi_t1 <- clean_names(fbi_t1)
+clean_fbi_t2 <- clean_names(fbi_t2)
+```
+
+The PDIHC data set has 23 variables, but we only needed four, so we used select() to keep them. occurence_month tells us when each hate crime happened. most_serious_bias_type tells us the general category, like race or religion. most_serious_bias tells us exactly who was targeted. We kept record_id as well, the unique ID for each report, so we could check for duplicate observations. We did not remove any rows for missing values.
+
+```{r}
+clean_sfpd <- sfpd %>%
+  select(occurence_month, most_serious_bias_type, most_serious_bias, record_id)
+```
+
+The data only tells us the month each crime happened, so we made sure occurence_month was stored as a date using as.Date(), then used year() and month() to pull out two new variables, year and month. Now we could look at hate crimes year by year and month by month.
+
+```{r}
+clean_sfpd$occurence_month <- as.Date(clean_sfpd$occurence_month)
+
+clean_sfpd$year <- year(clean_sfpd$occurence_month)
+
+clean_sfpd$month <- month(clean_sfpd$occurence_month)
+```
+
+The most important variable we made was election_period, because our whole question comes down to whether the most targeted group changes around presidential elections. Our data runs through 2026, so we listed every presidential election year in that range, from 2000 to 2024. Elections are held in November, so we set two conditions: the incident happened in August or later of an election year, or in February or earlier of the year after. If either was true, ifelse() marked it "yes." Everything else was marked "no." That gives us three months before and three months after every election.
+
+```{r}
+election_years <- seq(2000, 2024, by = 4)
+```
+
+```{r}
+condition1 <- clean_sfpd$year %in% election_years &
+  clean_sfpd$month >= 8 #LLM was used to debug code for conditions
+
+condition2 <- clean_sfpd$year %in% (election_years + 1) &
+  clean_sfpd$month <= 2
+```
+
+```{r}
+clean_sfpd$election_period <- ifelse(condition1 | condition2,
+                                     "yes", "no")
+```
+
+Finally, our models need a number to predict, not single incidents. So we used group_by() and summarise() to count how many hate crimes happened each month for each bias type, during and outside of election periods. That monthly count, incident_count, became our response variable. This changed our unit of observation, so each row now represents one month for one bias type. Then we used filter() to make a separate data set for each of the three most targeted groups from our EDA: race, sexual orientation, and religion.
+
+```{r}
+#| message: false
+monthly_count <- clean_sfpd %>%
+  group_by(year, month, most_serious_bias_type, election_period) %>%
+  summarise(incident_count = n())
+# LLM was used to debug summarise statement
+
+race_incident <- monthly_count %>%
+  filter(most_serious_bias_type == "Race/Ethnicity/Ancestry")
+
+sex_orien_incident <- monthly_count %>%
+  filter(most_serious_bias_type == "Sexual Orientation")
+
+religion_incident <- monthly_count %>%
+  filter(most_serious_bias_type == "Religion")
+
+top_3_incident <- monthly_count %>%
+  filter(most_serious_bias_type %in% c("Race/Ethnicity/Ancestry",
+                                       "Sexual Orientation",
+                                       "Religion"))
+```
+
+# Analysis Methods
+
+Before building any models, we needed to know who we were working with. We started with exploratory data analysis, using table() and bar charts to count hate crimes by bias type, year, and whether they happened during an election period. We used this to find the three most targeted groups, which became the focus of our models.
+
+To answer our question, we used simple linear regression, fitting one model for each of the three groups with linear_reg(), fit(), and tidy(). Our response is incident_count, the number of hate crimes per month, and our predictor is election_period. Since election_period is yes or no, the intercept tells us the average number of hate crimes per month outside of elections, and the slope tells us how much that number goes up or down during elections. If one group has a bigger jump than the others, that means the most targeted group shifts around elections, which is exactly what we want to know.
+
+After fitting the models, we used augment() to look at the residuals, which show the months our models missed by the most. This let us see whether a few unusual months were pulling our results one way or another.
+
+We also used multiple linear regression to look at all three groups in one model. Our predictors were election_period, most_serious_bias_type, and year, with an interaction between election_period and bias type. The interaction tells us whether some groups change more than others during elections. We added year so a long-term trend wouldn't be mistaken for an election effect.
+
+Finally, we used bootstrapping to see whether our slopes were real or just random. For each group, we took 1,000 bootstrap samples with a set seed and built a 95% confidence interval for the election slope. We also plotted the bootstrap slopes for each group to see how spread out they were. If the interval includes 0, we can't say elections made a real difference for that group.
+
+# Results
+
+Once everything was ready, we got to visualize the data that could answer our question. Starting off by looking at each variable on its own, we then compared hate crimes during and outside of election periods and ended with our models to see whether the most targeted group changes around presidential elections.
+
+## Univariate summaries
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: "Variables from the San Francisco data"
+#| tbl-pos: "H"
+clean_sfpd %>%
+  select(most_serious_bias_type, election_period, year) %>%
+  tbl_summary(label = list(most_serious_bias_type ~ "Bias type",
+                           election_period ~ "Election period",
+                           year ~ "Year"))
+```
+
+Table 1 summarizes the variables we got from the San Francisco data. We assumed race would be very high compared to the rest, and the table confirms our thoughts, with race making up about 48% of all hate crimes.
+
+```{r}
+ggplot(clean_sfpd, aes(x = fct_infreq(most_serious_bias_type))) +
+  geom_bar(fill = "darkred", color = "black") +
+  coord_flip() +
+  theme_bw() +
+  labs(x = "Bias type",
+       y = "Count",
+       title = "Most frequent type of hate crime",
+       subtitle = "From 2001-2026")
+```
+
+Across time, most San Francisco based hate crimes are due to race (n = 880), then sexual orientation (n = 561) and religion (n = 288). These three groups became the focus of our models.
+
+```{r}
+ggplot(clean_sfpd, aes(x = year)) +
+  geom_bar(fill = "darkred", color = "black") +
+  theme_bw() +
+  labs(x = "Year",
+       y = "Count",
+       title = "Number of hate crimes per year")
+```
+
+Hate crimes started high in 2001 with 166 in total and decreased over time, with a sudden drop in 2009 (n = 28). They started increasing again in 2016 (n = 36) and have stayed somewhat constant, with the exception of 2021 (n = 114).
+
+## Bivariate comparisons
+
+```{r}
+ggplot(clean_sfpd, aes(x = election_period)) +
+  geom_bar(fill = "darkred", color = "black") +
+  theme_bw() +
+  labs(x = "Was this hate crime during the election period?",
+       y = "Count",
+       title = "Number of hate crimes during election period")
+```
+
+The election period runs from August to February, totaling 7 months, every 4 years. A total of 222 hate crimes happened during an election period, while 1,603 occurred outside of it. Since election periods only cover a small part of the calendar, our models compare the average per month instead of the totals.
+
+```{r}
+ggplot(clean_sfpd, aes(x = fct_infreq(most_serious_bias_type))) +
+  geom_bar(fill = "darkred", color = "black") +
+  facet_wrap(~election_period) +
+  coord_flip() +
+  theme_bw() +
+  labs(x = "",
+       y = "Count",
+       title = "Did this type of hate crime occur during the election period?")
+```
+
+Race has the most hate crimes in both periods, followed by sexual orientation and religion. Since there are far fewer election months, these are totals, not averages, so we use our models to compare the groups fairly.
+
+## Model
+
+### Simple linear regression
+
+```{r}
+race_fit <- linear_reg() |>
+  fit(incident_count ~ election_period, data = race_incident)
+
+tidy(race_fit)
+```
+
+In times of non-election, race-based hate crimes in San Francisco average about 3.59 per month. During election times, it surprisingly dips slightly, by about 0.89 fewer incidents per month.
+
+```{r}
+sex_orien_fit <- linear_reg() |>
+  fit(incident_count ~ election_period, data = sex_orien_incident)
+
+tidy(sex_orien_fit)
+```
+
+In times of non-election, sexual orientation-based hate crimes in San Francisco average about 2.48 per month. During election times, it increases slightly, by about 0.28 more incidents per month.
+
+```{r}
+religion_fit <- linear_reg() |>
+  fit(incident_count ~ election_period, data = religion_incident)
+
+tidy(religion_fit)
+```
+
+In times of non-election, religion-based hate crimes in San Francisco average about 1.85 per month. During election times, it dips slightly, by about 0.24 fewer incidents per month.
+
+Sexual orientation is the only one of the three groups that went up during election periods. Outside of elections, race has the highest average (3.59 per month), but during elections, sexual orientation (about 2.76) slightly passes race (about 2.70).
+
+### Model fit
+
+```{r}
+glance(race_fit)
+glance(sex_orien_fit)
+glance(religion_fit)
+```
+
+The R-squared is 0.008 for race, 0.003 for sexual orientation, and 0.002 for religion. This means election_period explains less than 1% of the change in monthly hate crimes for every group, so almost all of the change comes from something else.
+
+```{r}
+race_aug <- augment(race_fit, new_data = race_incident)
+
+race_aug %>%
+  arrange(desc(.resid)) %>%
+  head(5)
+```
+
+```{r}
+sex_orein_aug <- augment(sex_orien_fit, new_data = sex_orien_incident)
+
+sex_orein_aug %>%
+  arrange(desc(.resid)) %>%
+  head(5)
+```
+
+```{r}
+religion_aug <- augment(religion_fit, new_data = religion_incident)
+
+religion_aug %>%
+  arrange(desc(.resid)) %>%
+  head(5)
+```
+
+The months our models missed by the most were mostly in 2001 and 2002. For race, the biggest misses were September 2001 (about 24 more hate crimes than predicted) and June 2021 (about 23 more). Religion's biggest misses were September 2001 and October 2023, with about 11 more each. Almost none of the top months were in an election period, so these spikes came from something other than elections.
+
+### Multiple linear regression
+
+```{r}
+multi_fit <- linear_reg() |>
+  fit(incident_count ~ election_period * most_serious_bias_type + year,
+      data = top_3_incident)
+
+tidy(multi_fit)
+```
+
+Holding year constant, race-based hate crimes have about 0.85 fewer incidents per month during election periods. Outside of elections, religion has about 1.77 fewer per month than race, and sexual orientation about 1.24 fewer. Each year, monthly hate crimes drop by about 0.1, so they have been going down over time. The interaction terms show sexual orientation going up about 1.12 more than race during elections, and religion about 0.81 more, but neither p-value is under 0.05, so we can't say any group changes differently during elections.
+
+### Bootstrap confidence intervals
+
+```{r}
+observed_race <- race_incident |>
+  specify(incident_count ~ election_period) |>
+  fit()
+
+set.seed(8675309)
+
+boot_race <- race_incident |>
+  specify(incident_count ~ election_period) |>
+  generate(reps = 1000, type = "bootstrap") |>
+  fit()
+
+boot_race |>
+  filter(term == "election_periodyes") |>
+  gghistogram(x = "estimate", add = "mean", fill = "darkred", color = "black", alpha = 1) +
+  labs(title = "Slopes of Race bootstrap samples")
+```
+
+```{r}
+race_ci <- get_confidence_interval(
+  boot_race,
+  point_estimate = observed_race,
+  level = 0.95,
+  type = "percentile"
+)
+
+race_ci
+```
+
+```{r}
+observed_sex_orien <- sex_orien_incident |>
+  specify(incident_count ~ election_period) |>
+  fit()
+
+set.seed(8675309)
+
+boot_sex_orien <- sex_orien_incident |>
+  specify(incident_count ~ election_period) |>
+  generate(reps = 1000, type = "bootstrap") |>
+  fit()
+
+boot_sex_orien |>
+  filter(term == "election_periodyes") |>
+  gghistogram(x = "estimate", add = "mean", fill = "darkred", color = "black", alpha = 1) +
+  labs(title = "Slopes of Sexual Orientation bootstrap samples")
+```
+
+```{r}
+sexual_orien_ci <- get_confidence_interval(
+  boot_sex_orien,
+  point_estimate = observed_sex_orien,
+  level = 0.95,
+  type = "percentile"
+)
+
+sexual_orien_ci
+```
+
+```{r}
+observed_religion <- religion_incident |>
+  specify(incident_count ~ election_period) |>
+  fit()
+
+set.seed(8675309)
+
+boot_religion <- religion_incident |>
+  specify(incident_count ~ election_period) |>
+  generate(reps = 1000, type = "bootstrap") |>
+  fit()
+
+boot_religion |>
+  filter(term == "election_periodyes") |>
+  gghistogram(x = "estimate", add = "mean", fill = "darkred", color = "black", alpha = 1) +
+  labs(title = "Slopes of Religion bootstrap samples")
+```
+
+```{r}
+religion_ci <- get_confidence_interval(
+  boot_religion,
+  point_estimate = observed_religion,
+  level = 0.95,
+  type = "percentile"
+)
+
+religion_ci
+```
+
+The 95% confidence interval for the election slope is about -1.73 to -0.08 for race. Since it doesn't include 0, race-based hate crimes really did dip during election periods. The intervals for sexual orientation (-0.39 to 1.09) and religion (-0.82 to 0.48) both include 0, so we can't say elections made a real difference for those groups.
+
+# Conclusion
+
+We set out to find who is being targeted the most in San Francisco, and whether that changes around presidential elections. Across 2001 to 2026, race was the most targeted group by far, making up about 48% of all hate crimes (n = 880), followed by sexual orientation (n = 561) and religion (n = 288).
+
+So, does the most targeted group change around elections? Not in a way we can trust. During election periods, sexual orientation slightly passed race, averaging about 2.76 incidents per month compared to race's 2.70. But that difference is tiny, and the sexual orientation interval (-0.39 to 1.09) included 0, so it could just be random. What we can say is that race-based hate crimes dipped during elections, by about 0.89 fewer incidents per month, and that interval (-1.73 to -0.08) did not include 0. Religion dipped slightly too, but its interval also included 0.
+
+We expected the numbers to spike around elections, and that's not what we found. Like we said from the start, we can't prove what causes a hate crime, and we won't pretend to. Even so, our results show that race-based hate crimes are a constant problem in San Francisco, not just something that shows up around elections.
+
+# Recommendations
+
+Based on our analysis, we find ourselves unable to conclude an increase in hate crimes around the time of elections. Communities in the area should not further extend their resources in preventing hate crimes near presidential elections, as those resources will be better spent elsewhere.
+
+We are able to conclude that the three most frequently targeted groups include race, sexual orientation and religion. This is something residents and the San Francisco Police Department should keep in mind year round. Race-based hate crime has the highest amount per month outside of election periods. We initially thought there would be an increase in hate crimes during election periods, not that there would be a decrease. Out of all our conclusions, this one is mostly supported by the confidence interval, as it is the only one that does not include 0. Therefore these claims are statistically significant and may be shared with San Francisco communities.
+
+Our analysis did show a change between who was mostly targeted during elections, however these results also fail to be statistically significant. The difference shown is too small and not worth pursuing. The data we pulled does seem to follow trends. We recommend further exploring with a predictor variable other than presidential elections. We observed a considerably high number of race-based hate crimes in 2001 and 2021. We believe the events and media following the World Trade Center attacks and COVID-19 will explain these peaks better than presidential elections.
+
+# Limitations
+
+One major limitation of our analysis was that months with zero recorded incidents were not included in calculating monthly averages. This may have led to overestimated averages and affected the accuracy of our regression models.
+
+Further, we choose to define election period to range  from August to February of the next year. We understand there is no standard outline to define election period. In choosing a different range, our final conclusion would defer as well as our sample size. Here we had a total of 222 hate crimes occur during election periods. This small three month interval returned a small sample of hate crimes for comparison purposes. Further studies should keep in mind that 
+defining the entire presidential election year as a larger interval, such as the entire year, would provide a larger number of observations but could include incidents that occurred to far from the election to be associated with it. 
+
+Another concern we have is with the reliability of the data. We cannot be certain that every hate crime gets reported or that it gets classified as such. Victims may choose not to report incidents due to fear of retaliation, distrust of law enforcement or language barriers. Or maybe some communities are less likely to report hate crimes than others, resulting in a sort of uneven weight and under representation of those groups. This could introduce reporting bias and affect our ability to accurately determine which groups are most frequently targeted. Therefore, our results reflect patterns in reported and investigated hate crimes rather than all hate crimes occurring in San Francisco.
+
+# Ethics and Privacy
+
+Crime data,  including hate crime data, is a sensitive topic. Data is on individuals or victim groups who have been targeted based on personal characteristics such as race, religion, gender identity, or sexual orientation. Although the datasets used in our project are publicly available, it is important to respect the privacy of everyone represented in the data.
+To minimize any privacy concerns, we focused on combined crime counts, on months, and bias categories rather than individual victims. Our visualizations and models were designed to identify general trends only, not to isolate individuals. We did not plan to reveal the victim's personal information.
+Data comes from official county agencies. However we must acknowledge, the sensitive nature of hate crimes means they may go under reported.
+
+# AI Disclosure
+
+LLMs were used to debug code

@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.9.38">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -12,10 +12,13 @@
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
-code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -68,10 +71,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <script src="write_up_files/libs/quarto-html/tippy.umd.min.js"></script>
 <script src="write_up_files/libs/quarto-html/anchor.min.js"></script>
 <link href="write_up_files/libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="write_up_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="write_up_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="write_up_files/libs/bootstrap/bootstrap.min.js"></script>
 <link href="write_up_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="write_up_files/libs/bootstrap/bootstrap-f159cf7589994fa5db2d2a51e9a592af.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="write_up_files/libs/bootstrap/bootstrap-917079515d91bccb85b543faf8aa8bb6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
 
 </head>
@@ -145,9 +148,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h4 class="anchored" data-anchor-id="load-packages">Load Packages</h4>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggpubr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidymodels)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(janitor)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggpubr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="import-fbi-data" class="level4">
@@ -221,7 +225,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
              Disability                  Gender    Gender Nonconforming 
                       5                       5                      86 
 Race/Ethnicity/Ancestry                Religion      Sexual Orientation 
-                    877                     288                     561 </code></pre>
+                    880                     288                     561 </code></pre>
 </div>
 </div>
 <div class="cell">
@@ -241,7 +245,7 @@ Race/Ethnicity/Ancestry                Religion      Sexual Orientation
 </div>
 </div>
 </div>
-<p>interpretation: Across time, most San Francisco based hate crimes are due to race (n=877), then sexual orientation (n=561) and religion (n=288).</p>
+<p>Interpretation: Across time, most San Francisco based hate crimes are due to race (n=877), then sexual orientation (n=561) and religion (n=288).</p>
 </section>
 <section id="across-time" class="level4">
 <h4 class="anchored" data-anchor-id="across-time">Across time</h4>
@@ -252,7 +256,7 @@ Race/Ethnicity/Ancestry                Religion      Sexual Orientation
 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 
  166  181  121  144  109  100   75   74   28   65   49   41   27   22   28   36 
 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026 
-  42   68   64   54  114   36   63   52   45   18 </code></pre>
+  42   68   64   54  114   36   63   52   45   21 </code></pre>
 </div>
 </div>
 <div class="cell">
@@ -270,7 +274,7 @@ Race/Ethnicity/Ancestry                Religion      Sexual Orientation
 </div>
 </div>
 </div>
-<p>interpretation: Hate crimes started high in 2001 with 166 in total, it was decreasing over time with a sudden drop in 2009 (n=28). It started increasing again in 2016 (n=36) and has stayed constant with the exception on the year 2021 (n=114).</p>
+<p>Interpretation: Hate crimes started high in 2001 with 166 in total, it was decreasing over time with a sudden drop in 2009 (n=28). It started increasing again in 2016 (n=36) and has stayed constant with the exception on the year 2021 (n=114).</p>
 </section>
 <section id="election-vs.-non-election" class="level4">
 <h4 class="anchored" data-anchor-id="election-vs.-non-election">Election vs.&nbsp;non-election</h4>
@@ -280,12 +284,12 @@ Race/Ethnicity/Ancestry                Religion      Sexual Orientation
 <div class="cell-output cell-output-stdout">
 <pre><code>                         
                                    no         yes
-  Disability              0.001875000 0.009009009
-  Gender                  0.003125000 0.000000000
-  Gender Nonconforming    0.046875000 0.049549550
-  Race/Ethnicity/Ancestry 0.485625000 0.450450450
-  Religion                0.161875000 0.130630631
-  Sexual Orientation      0.300625000 0.360360360</code></pre>
+  Disability              0.001871491 0.009009009
+  Gender                  0.003119152 0.000000000
+  Gender Nonconforming    0.046787274 0.049549550
+  Race/Ethnicity/Ancestry 0.486587648 0.450450450
+  Religion                0.161572052 0.130630631
+  Sexual Orientation      0.300062383 0.360360360</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -296,7 +300,7 @@ Race/Ethnicity/Ancestry                Religion      Sexual Orientation
   Disability                3   2
   Gender                    5   0
   Gender Nonconforming     75  11
-  Race/Ethnicity/Ancestry 777 100
+  Race/Ethnicity/Ancestry 780 100
   Religion                259  29
   Sexual Orientation      481  80</code></pre>
 </div>
@@ -307,7 +311,7 @@ Race/Ethnicity/Ancestry                Religion      Sexual Orientation
 <div class="cell-output cell-output-stdout">
 <pre><code>
   no  yes 
-1600  222 </code></pre>
+1603  222 </code></pre>
 </div>
 </div>
 <div class="cell">
@@ -334,7 +338,7 @@ Race/Ethnicity/Ancestry                Religion      Sexual Orientation
 <div class="cell-output cell-output-stdout">
 <pre><code>
   1   2   3   4   5   6   7   8   9  10  11  12 
-149 146 154 131 146 183 144 161 174 181 150 103 </code></pre>
+149 146 154 131 146 183 144 161 176 182 150 103 </code></pre>
 </div>
 </div>
 <div class="cell">
@@ -377,9 +381,9 @@ Race/Ethnicity/Ancestry                Religion      Sexual Orientation
                                        Anti-Gay (Male) 
                                                    429 
                         Anti-Black or African American 
-                                                   232 
+                                                   233 
                                             Anti-Asian 
-                                                   213 
+                                                   214 
                                            Anti-Jewish 
                                                    199 
                     Anti-Other Race/Ethnicity/Ancestry 
@@ -387,7 +391,7 @@ Race/Ethnicity/Ancestry                Religion      Sexual Orientation
                                             Anti-White 
                                                    112 
                                Anti-Hispanic or Latino 
-                                                    96 
+                                                    97 
                                       Anti-Transgender 
                                                     85 
                                           Anti-Lesbian 
@@ -432,13 +436,402 @@ Anti-Lesbian/Gay/Bisexual or Transgender (Mixed Group)
                                                      1 </code></pre>
 </div>
 </div>
-<ol start="6" type="1">
-<li>Modeling We’re using the San Francisco PDIHC data for modeling since each row is one hate crime with a date and bias, which is what we need to answer our RQ. We’ll make an election period variable (election_period) that marks incidents from 3 months before to 3 months after each presidential election (2000, 2004, … 2024) as “yes” and everything else as “no”.</li>
-</ol>
-<p>Multiple linear regression: we’ll count incidents per month for each bias type and use the monthly count as our response. Our predictors are election_period, bias type (most_serious_bias_type), and year. We’ll add an interaction between election_period and bias type to see if some groups go up more than others during elections, which tells us if the most targeted group changes. We include year so we don’t confuse a long-term trend with an election effect.</p>
+</section>
+</section>
+<section id="modeling" class="level2">
+<h2 class="anchored" data-anchor-id="modeling">6. Modeling</h2>
+<p>We’re using the San Francisco PDIHC data for modeling since each row is one hate crime with a date and bias, which is what we need to answer our RQ.</p>
+<p>We’ll make an election period variable (election_period) that marks incidents from 3 months before to 3 months after each presidential election (2000, 2004, … 2024) as “yes” and everything else as “no”.</p>
+<section id="create-monthly-counts-for-the-response-variable" class="level4">
+<h4 class="anchored" data-anchor-id="create-monthly-counts-for-the-response-variable">Create monthly counts for the response variable</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>monthly_count <span class="ot">&lt;-</span> clean_sfpd <span class="sc">%&gt;%</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(year, month, most_serious_bias_type, election_period) <span class="sc">%&gt;%</span></span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">incident_count =</span> <span class="fu">n</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`summarise()` has regrouped the output.
+ℹ Summaries were computed grouped by year, month, most_serious_bias_type, and
+  election_period.
+ℹ Output is grouped by year, month, and most_serious_bias_type.
+ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+ℹ Use `summarise(.by = c(year, month, most_serious_bias_type,
+  election_period))` for per-operation grouping (`?dplyr::dplyr_by`) instead.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="co"># LLm was used to debug summarise statement</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <p>Simple linear regression: we’ll count incidents per month for each bias type and use the monthly count as our response. Our predictor is election_period. Since it’s categorical, the slope tells us how many more (or fewer) incidents per month a group gets during election periods compared to other months. We’ll fit a separate model for each of the most targeted groups from our EDA and compare their slopes. If a different group has the biggest jump during election periods, that means the most targeted group changes around elections. We’ll use linear_reg(), fit(), and tidy() for the models and augment() to check the residuals.</p>
-<p>Bootstrapping: we’ll bootstrap a 95% confidence interval for each slope. If the interval doesn’t include 0, that tells us the election period really does make a difference for that group and it’s not just random.</p>
-<p>The FBI 2025 tables will be used for EDA and to compare San Francisco to the rest of California and the U.S.</p>
+</section>
+<section id="race" class="level4">
+<h4 class="anchored" data-anchor-id="race">Race:</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>race_incident <span class="ot">&lt;-</span> monthly_count <span class="sc">%&gt;%</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(most_serious_bias_type <span class="sc">==</span> <span class="st">"Race/Ethnicity/Ancestry"</span>)</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>race_incident</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 254 × 5
+# Groups:   year, month, most_serious_bias_type [254]
+    year month most_serious_bias_type  election_period incident_count
+   &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;                   &lt;chr&gt;                    &lt;int&gt;
+ 1  2001     1 Race/Ethnicity/Ancestry yes                          3
+ 2  2001     2 Race/Ethnicity/Ancestry yes                          3
+ 3  2001     3 Race/Ethnicity/Ancestry no                           6
+ 4  2001     4 Race/Ethnicity/Ancestry no                           6
+ 5  2001     5 Race/Ethnicity/Ancestry no                           3
+ 6  2001     6 Race/Ethnicity/Ancestry no                           4
+ 7  2001     7 Race/Ethnicity/Ancestry no                           2
+ 8  2001     8 Race/Ethnicity/Ancestry no                           5
+ 9  2001     9 Race/Ethnicity/Ancestry no                          28
+10  2001    10 Race/Ethnicity/Ancestry no                          17
+# ℹ 244 more rows</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>race_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(incident_count <span class="sc">~</span> election_period, <span class="at">data =</span> race_incident)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(race_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 5
+  term               estimate std.error statistic  p.value
+  &lt;chr&gt;                 &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 (Intercept)           3.59      0.235     15.3  7.14e-38
+2 election_periodyes   -0.892     0.615     -1.45 1.48e- 1</code></pre>
+</div>
+</div>
+<p>In times of non-election, the average race-based hate crimes in SF average about 3.6 per month. On the other hand, during election times, it surprisingly dips slightly by about 0.89 fewer incidents per month.</p>
+</section>
+<section id="sexual-orientation" class="level4">
+<h4 class="anchored" data-anchor-id="sexual-orientation">Sexual Orientation:</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>sex_orien_incident <span class="ot">&lt;-</span> monthly_count <span class="sc">%&gt;%</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(most_serious_bias_type <span class="sc">==</span> <span class="st">"Sexual Orientation"</span>)</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>sex_orien_incident</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 223 × 5
+# Groups:   year, month, most_serious_bias_type [223]
+    year month most_serious_bias_type election_period incident_count
+   &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;                  &lt;chr&gt;                    &lt;int&gt;
+ 1  2001     1 Sexual Orientation     yes                         10
+ 2  2001     2 Sexual Orientation     yes                          3
+ 3  2001     3 Sexual Orientation     no                           4
+ 4  2001     4 Sexual Orientation     no                           4
+ 5  2001     6 Sexual Orientation     no                          10
+ 6  2001     7 Sexual Orientation     no                           2
+ 7  2001     8 Sexual Orientation     no                           3
+ 8  2001     9 Sexual Orientation     no                           5
+ 9  2001    10 Sexual Orientation     no                           3
+10  2001    11 Sexual Orientation     no                           3
+# ℹ 213 more rows</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>sex_orien_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(incident_count <span class="sc">~</span> election_period, <span class="at">data =</span> sex_orien_incident)</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(sex_orien_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 5
+  term               estimate std.error statistic  p.value
+  &lt;chr&gt;                 &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 (Intercept)           2.48      0.124    20.0   1.24e-51
+2 election_periodyes    0.279     0.343     0.814 4.16e- 1</code></pre>
+</div>
+</div>
+<p>In times of non-election, the average sexual orientation-based hate crimes in SF average about 2.47 per month. On the other hand, during election times, it increases slightly by about 0.27 more incidents per month.</p>
+</section>
+<section id="religion" class="level4">
+<h4 class="anchored" data-anchor-id="religion">Religion:</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>religion_incident <span class="ot">&lt;-</span> monthly_count <span class="sc">%&gt;%</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(most_serious_bias_type <span class="sc">==</span> <span class="st">"Religion"</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>religion_incident</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 158 × 5
+# Groups:   year, month, most_serious_bias_type [158]
+    year month most_serious_bias_type election_period incident_count
+   &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;                  &lt;chr&gt;                    &lt;int&gt;
+ 1  2001     4 Religion               no                           1
+ 2  2001     7 Religion               no                           1
+ 3  2001     9 Religion               no                          13
+ 4  2001    10 Religion               no                           4
+ 5  2001    11 Religion               no                           4
+ 6  2002     1 Religion               no                           1
+ 7  2002     2 Religion               no                           2
+ 8  2002     3 Religion               no                           1
+ 9  2002     4 Religion               no                           4
+10  2002     5 Religion               no                           4
+# ℹ 148 more rows</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a>religion_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(incident_count <span class="sc">~</span> election_period, <span class="at">data =</span> religion_incident)</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(religion_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 5
+  term               estimate std.error statistic  p.value
+  &lt;chr&gt;                 &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 (Intercept)           1.85      0.139    13.3   1.76e-27
+2 election_periodyes   -0.239     0.412    -0.580 5.63e- 1</code></pre>
+</div>
+</div>
+<p>In times of non-election, the average religion-based hate crimes in SF average about 1.85 per month. On the other hand, during election times, it dips slightly by about 0.23 fewer incidents per month.</p>
+</section>
+<section id="residuals" class="level4">
+<h4 class="anchored" data-anchor-id="residuals">Residuals</h4>
+</section>
+<section id="race-residuals" class="level4">
+<h4 class="anchored" data-anchor-id="race-residuals">Race Residuals:</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a>race_aug <span class="ot">&lt;-</span> <span class="fu">augment</span>(race_fit, <span class="at">new_data =</span> race_incident)</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb44-3"><a href="#cb44-3" aria-hidden="true" tabindex="-1"></a>race_aug <span class="sc">%&gt;%</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(.resid))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 254 × 7
+   .pred .resid  year month most_serious_bias_type  election_period
+   &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;                   &lt;chr&gt;          
+ 1  3.59  24.4   2001     9 Race/Ethnicity/Ancestry no             
+ 2  3.59  23.4   2021     6 Race/Ethnicity/Ancestry no             
+ 3  3.59  13.4   2001    10 Race/Ethnicity/Ancestry no             
+ 4  3.59  12.4   2002    10 Race/Ethnicity/Ancestry no             
+ 5  3.59  10.4   2002    11 Race/Ethnicity/Ancestry no             
+ 6  3.59   9.41  2002    12 Race/Ethnicity/Ancestry no             
+ 7  3.59   9.41  2021     3 Race/Ethnicity/Ancestry no             
+ 8  3.59   8.41  2001    11 Race/Ethnicity/Ancestry no             
+ 9  3.59   7.41  2002     8 Race/Ethnicity/Ancestry no             
+10  3.59   7.41  2002     9 Race/Ethnicity/Ancestry no             
+# ℹ 244 more rows
+# ℹ 1 more variable: incident_count &lt;int&gt;</code></pre>
+</div>
+</div>
+</section>
+<section id="sexual-orientation-residuals" class="level4">
+<h4 class="anchored" data-anchor-id="sexual-orientation-residuals">Sexual Orientation Residuals:</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a>sex_orein_aug <span class="ot">&lt;-</span> <span class="fu">augment</span>(sex_orien_fit, <span class="at">new_data =</span> sex_orien_incident)</span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>sex_orein_aug <span class="sc">%&gt;%</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(.resid))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 223 × 7
+   .pred .resid  year month most_serious_bias_type election_period
+   &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;                  &lt;chr&gt;          
+ 1  2.48   7.52  2001     6 Sexual Orientation     no             
+ 2  2.76   7.24  2001     1 Sexual Orientation     yes            
+ 3  2.48   6.52  2002     9 Sexual Orientation     no             
+ 4  2.48   4.52  2005     6 Sexual Orientation     no             
+ 5  2.48   4.52  2006    10 Sexual Orientation     no             
+ 6  2.48   3.52  2002     3 Sexual Orientation     no             
+ 7  2.48   3.52  2002     8 Sexual Orientation     no             
+ 8  2.48   3.52  2003     9 Sexual Orientation     no             
+ 9  2.48   3.52  2004     2 Sexual Orientation     no             
+10  2.48   3.52  2004     5 Sexual Orientation     no             
+# ℹ 213 more rows
+# ℹ 1 more variable: incident_count &lt;int&gt;</code></pre>
+</div>
+</div>
+</section>
+<section id="religion-residuals" class="level4">
+<h4 class="anchored" data-anchor-id="religion-residuals">Religion Residuals:</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a>religion_aug <span class="ot">&lt;-</span> <span class="fu">augment</span>(religion_fit, <span class="at">new_data =</span> religion_incident)</span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>religion_aug <span class="sc">%&gt;%</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(.resid))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 158 × 7
+   .pred .resid  year month most_serious_bias_type election_period
+   &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;chr&gt;                  &lt;chr&gt;          
+ 1  1.85  11.1   2001     9 Religion               no             
+ 2  1.85  11.1   2023    10 Religion               no             
+ 3  1.61   4.39  2009     1 Religion               yes            
+ 4  1.85   3.15  2004     2 Religion               no             
+ 5  1.85   3.15  2005     6 Religion               no             
+ 6  1.85   3.15  2008     2 Religion               no             
+ 7  1.85   2.15  2001    10 Religion               no             
+ 8  1.85   2.15  2001    11 Religion               no             
+ 9  1.85   2.15  2002     4 Religion               no             
+10  1.85   2.15  2002     5 Religion               no             
+# ℹ 148 more rows
+# ℹ 1 more variable: incident_count &lt;int&gt;</code></pre>
+</div>
+</div>
+<p>Multiple linear regression: we’ll count incidents per month for each bias type and use the monthly count as our response. Our predictors are election_period, bias type (most_serious_bias_type), and year. We’ll add an interaction between election_period and bias type to see if some groups go up more than others during elections, which tells us if the most targeted group changes. We include year so we don’t confuse a long-term trend with an election effect.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>top_3_incident <span class="ot">&lt;-</span> monthly_count <span class="sc">%&gt;%</span></span>
+<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(most_serious_bias_type <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">"Race/Ethnicity/Ancestry"</span>,</span>
+<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>                                       <span class="st">"Sexual Orientation"</span>,</span>
+<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>                                       <span class="st">"Religion"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="fitting-the-multiple-regression-model" class="level4">
+<h4 class="anchored" data-anchor-id="fitting-the-multiple-regression-model">Fitting the multiple regression model</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>multi_fit <span class="ot">&lt;-</span> <span class="fu">linear_reg</span>() <span class="sc">|&gt;</span></span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>(incident_count <span class="sc">~</span> election_period <span class="sc">*</span> most_serious_bias_type <span class="sc">+</span> year,</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">data =</span> top_3_incident)</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a><span class="fu">tidy</span>(multi_fit)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 7 × 5
+  term                                     estimate std.error statistic  p.value
+  &lt;chr&gt;                                       &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+1 (Intercept)                              201.       25.5         7.88 1.42e-14
+2 election_periodyes                        -0.850     0.434      -1.96 5.03e- 2
+3 most_serious_bias_typeReligion            -1.77      0.264      -6.69 4.99e-11
+4 most_serious_bias_typeSexual Orientation  -1.24      0.241      -5.14 3.66e- 7
+5 year                                      -0.0981    0.0127     -7.74 3.92e-14
+6 election_periodyes:most_serious_bias_ty…   0.811     0.749       1.08 2.80e- 1
+7 election_periodyes:most_serious_bias_ty…   1.12      0.651       1.72 8.60e- 2</code></pre>
+</div>
+</div>
+<p>Bootstrapping: we’ll bootstrap a 95% confidence interval for each slope. If the interval doesn’t include 0, that tells us the election period really does make a difference for that group and it’s not just random. The FBI 2025 tables will be used for EDA and to compare San Francisco to the rest of California and the U.S.</p>
+</section>
+<section id="race-bootstrap" class="level4">
+<h4 class="anchored" data-anchor-id="race-bootstrap">Race Bootstrap:</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a>observed_race <span class="ot">&lt;-</span>  race_incident <span class="sc">|&gt;</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(incident_count <span class="sc">~</span> election_period) <span class="sc">|&gt;</span></span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">8675309</span>)</span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>boot_race <span class="ot">&lt;-</span> race_incident <span class="sc">|&gt;</span></span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(incident_count <span class="sc">~</span> election_period) <span class="sc">|&gt;</span></span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate</span>(<span class="at">reps =</span> <span class="dv">1000</span>, <span class="at">type =</span> <span class="st">"bootstrap"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a>boot_race <span class="sc">|&gt;</span></span>
+<span id="cb53-13"><a href="#cb53-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">==</span> <span class="st">"election_periodyes"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb53-14"><a href="#cb53-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gghistogram</span>(<span class="at">x =</span> <span class="st">"estimate"</span>, <span class="at">add =</span> <span class="st">"mean"</span>, <span class="at">fill =</span> <span class="st">"darkred"</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">alpha =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb53-15"><a href="#cb53-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Slopes of Race bootstrap samples"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="write_up_files/figure-html/unnamed-chunk-34-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="race-confidence-intervals" class="level4">
+<h4 class="anchored" data-anchor-id="race-confidence-intervals">Race Confidence Intervals</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a>race_ci <span class="ot">&lt;-</span> <span class="fu">get_confidence_interval</span>(</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  boot_race,</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">point_estimate =</span> observed_race,</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">level =</span> <span class="fl">0.95</span>,</span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"percentile"</span></span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>race_ci</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  term               lower_ci upper_ci
+  &lt;chr&gt;                 &lt;dbl&gt;    &lt;dbl&gt;
+1 election_periodyes    -1.73  -0.0823
+2 intercept              3.17   4.13  </code></pre>
+</div>
+</div>
+</section>
+<section id="sexual-orientation-bootstrap" class="level4">
+<h4 class="anchored" data-anchor-id="sexual-orientation-bootstrap">Sexual Orientation Bootstrap</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a>observed_sex_orien <span class="ot">&lt;-</span> sex_orien_incident <span class="sc">|&gt;</span></span>
+<span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(incident_count <span class="sc">~</span> election_period) <span class="sc">|&gt;</span></span>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">8675309</span>)</span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>boot_sex_orien <span class="ot">&lt;-</span> sex_orien_incident <span class="sc">|&gt;</span></span>
+<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(incident_count <span class="sc">~</span> election_period) <span class="sc">|&gt;</span></span>
+<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate</span>(<span class="at">reps =</span> <span class="dv">1000</span>, <span class="at">type =</span> <span class="st">"bootstrap"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
+<span id="cb56-11"><a href="#cb56-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb56-12"><a href="#cb56-12" aria-hidden="true" tabindex="-1"></a>boot_sex_orien <span class="sc">|&gt;</span></span>
+<span id="cb56-13"><a href="#cb56-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">==</span> <span class="st">"election_periodyes"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb56-14"><a href="#cb56-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gghistogram</span>(<span class="at">x =</span> <span class="st">"estimate"</span>, <span class="at">add =</span> <span class="st">"mean"</span>, <span class="at">fill =</span> <span class="st">"darkred"</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">alpha =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb56-15"><a href="#cb56-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Slopes of Sexual Orientation bootstrap samples"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="write_up_files/figure-html/unnamed-chunk-36-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="sexual-orientation-confidence-intervals" class="level4">
+<h4 class="anchored" data-anchor-id="sexual-orientation-confidence-intervals">Sexual Orientation Confidence Intervals</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a>sexual_orien_ci <span class="ot">&lt;-</span> <span class="fu">get_confidence_interval</span>(</span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>  boot_sex_orien,</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">point_estimate =</span> observed_sex_orien,</span>
+<span id="cb57-4"><a href="#cb57-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">level =</span> <span class="fl">0.95</span>,</span>
+<span id="cb57-5"><a href="#cb57-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"percentile"</span></span>
+<span id="cb57-6"><a href="#cb57-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb57-7"><a href="#cb57-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb57-8"><a href="#cb57-8" aria-hidden="true" tabindex="-1"></a>sexual_orien_ci</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  term               lower_ci upper_ci
+  &lt;chr&gt;                 &lt;dbl&gt;    &lt;dbl&gt;
+1 election_periodyes   -0.393     1.09
+2 intercept             2.25      2.71</code></pre>
+</div>
+</div>
+</section>
+<section id="religion-bootstrap" class="level4">
+<h4 class="anchored" data-anchor-id="religion-bootstrap">Religion Bootstrap</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>observed_religion <span class="ot">&lt;-</span> religion_incident <span class="sc">|&gt;</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(incident_count <span class="sc">~</span> election_period) <span class="sc">|&gt;</span></span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">8675309</span>)</span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>boot_religion <span class="ot">&lt;-</span> religion_incident <span class="sc">|&gt;</span></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">specify</span>(incident_count <span class="sc">~</span> election_period) <span class="sc">|&gt;</span></span>
+<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">generate</span>(<span class="at">reps =</span> <span class="dv">1000</span>, <span class="at">type =</span> <span class="st">"bootstrap"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">fit</span>()</span>
+<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb59-12"><a href="#cb59-12" aria-hidden="true" tabindex="-1"></a>boot_religion <span class="sc">|&gt;</span></span>
+<span id="cb59-13"><a href="#cb59-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(term <span class="sc">==</span> <span class="st">"election_periodyes"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb59-14"><a href="#cb59-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gghistogram</span>(<span class="at">x =</span> <span class="st">"estimate"</span>, <span class="at">add =</span> <span class="st">"mean"</span>, <span class="at">fill =</span> <span class="st">"darkred"</span>, <span class="at">color =</span> <span class="st">"black"</span>, <span class="at">alpha =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb59-15"><a href="#cb59-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Slopes of Religion bootstrap samples"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="write_up_files/figure-html/unnamed-chunk-38-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="religion-confidence-interval" class="level4">
+<h4 class="anchored" data-anchor-id="religion-confidence-interval">Religion Confidence Interval</h4>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a>religion_ci <span class="ot">&lt;-</span> <span class="fu">get_confidence_interval</span>(</span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  boot_religion,</span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">point_estimate =</span> observed_religion,</span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">level =</span> <span class="fl">0.95</span>,</span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"percentile"</span></span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a>religion_ci</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  term               lower_ci upper_ci
+  &lt;chr&gt;                 &lt;dbl&gt;    &lt;dbl&gt;
+1 election_periodyes   -0.817    0.483
+2 intercept             1.59     2.17 </code></pre>
+</div>
+</div>
 <ol start="7" type="1">
 <li><p>Communicate Results will be displayed on a poster.</p></li>
 <li><p>LLM disclaimer We expect to use ChatGPT and Claude for debugging original code, with the purpose of returning optimal model visualizations and results. Raw data will not be shared with any LLMs, along with any identifiable data.</p></li>
